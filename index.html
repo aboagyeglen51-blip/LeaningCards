@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction To Computer Systems — Study Deck</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Ambient animated gradient orbs */
+        @keyframes floatOrb1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(35px, -25px) scale(1.08); }
+        }
+        @keyframes floatOrb2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 30px) scale(1.06); }
+        }
+        @keyframes floatOrb3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, 20px) scale(0.95); }
+        }
+        .orb-1 { animation: floatOrb1 14s ease-in-out infinite; }
+        .orb-2 { animation: floatOrb2 18s ease-in-out infinite; }
+        .orb-3 { animation: floatOrb3 16s ease-in-out infinite; }
+
+        /* 3D Flip Card Perspective & Spring-like Transition */
+        .perspective {
+            perspective: 1400px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.32, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Glassmorphism helper */
+        .glass {
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        /* Hide scrollbars on pill strip */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Progress ring smooth transition */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Confetti canvas overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Card slide transition */
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-in {
+            animation: cardIn 0.28s ease-out;
+        }
+
+        /* Auth error shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#060913] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 font-sans antialiased overflow-x-hidden relative selection:bg-indigo-500 selection:text-white">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Full-Screen Glassmorphic Auth Overlay (Login & Register) -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060913]/90 backdrop-blur-2xl transition-opacity duration-300 overflow-y-auto">
+        <!-- Subtle Ambient Orbs inside Auth Screen -->
+        <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <div class="orb-1 absolute -top-24 -left-24 w-80 h-80 rounded-full bg-cyan-500/20 blur-[110px]"></div>
+            <div class="orb-2 absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-violet-600/25 blur-[120px]"></div>
+        </div>
+
+        <div id="lockCard" class="relative my-auto w-full max-w-md glass bg-white/10 dark:bg-[#0d1426]/90 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/50 text-white">
+            <!-- Brand Header -->
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="relative mb-3">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1.5px] shadow-xl shadow-indigo-500/30">
+                        <div class="w-full h-full rounded-2xl bg-[#0b1121] flex items-center justify-center font-extrabold text-lg bg-gradient-to-br from-indigo-400 to-cyan-300 bg-clip-text text-transparent">
+                            DC
+                        </div>
+                    </div>
+                    <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-xl bg-indigo-500 border-2 border-[#0d1426] flex items-center justify-center shadow-lg">
+                        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Introduction To Computer Systems</h2>
+                <p class="text-xs text-slate-300 mt-0.5">Study Deck • Mainly GCTU</p>
+            </div>
+
+            <!-- Mode Tabs: Sign In / Create Account -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 mb-5">
+                <button id="tabLoginBtn" type="button"
+                    class="py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md">
+                    Sign In
+                </button>
+                <button id="tabRegisterBtn" type="button"
+                    class="py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Inline Error Message -->
+            <p id="lockError" class="hidden mb-4 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-semibold text-rose-300 flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+                <span id="lockErrorText">Incorrect credentials.</span>
+            </p>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4" novalidate>
+                <div>
+                    <label for="loginIdentifierInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name or Email / Student ID</label>
+                    <input id="loginIdentifierInput" type="text" autocomplete="username" placeholder="e.g. Glen Foster Aboagye"
+                        class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400/60 transition-all" />
+                </div>
+
+                <div>
+                    <label for="loginPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your password"
+                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400/60 transition-all" />
+                        <button type="button" data-toggle-pass="loginPasswordInput" aria-label="Show or hide password"
+                            class="toggle-pass-btn absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 rounded-2xl text-sm font-bold bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 hover:from-indigo-400 hover:via-violet-400 hover:to-cyan-400 text-white shadow-lg shadow-indigo-500/30 active:scale-[0.98] transition-all">
+                    Sign In
+                </button>
+
+                <p class="text-center text-xs text-slate-400 pt-1">
+                    New here?
+                    <button id="switchToRegisterLink" type="button" class="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 ml-1">
+                        Create an account
+                    </button>
+                </p>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="registerForm" class="hidden space-y-3.5" novalidate>
+                <div>
+                    <label for="regNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Full Name <span class="text-rose-400">*</span></label>
+                    <input id="regNameInput" type="text" autocomplete="name" placeholder="e.g. Glen Aboagye"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 transition-all" />
+                </div>
+
+                <div>
+                    <label for="regEmailInput" class="block text-xs font-semibold text-slate-300 mb-1">Email / Student ID <span class="text-rose-400">*</span></label>
+                    <input id="regEmailInput" type="text" placeholder="name@gctu.edu.gh"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 transition-all" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="regPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1">Password <span class="text-rose-400">*</span></label>
+                        <input id="regPasswordInput" type="password" placeholder="Min 4 chars"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 transition-all" />
+                    </div>
+                    <div>
+                        <label for="regConfirmPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1">Confirm <span class="text-rose-400">*</span></label>
+                        <input id="regConfirmPasswordInput" type="password" placeholder="Repeat"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 transition-all" />
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 rounded-2xl text-sm font-bold bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all mt-1">
+                    Create Account &amp; Start Studying
+                </button>
+
+                <p class="text-center text-xs text-slate-400 pt-0.5">
+                    Already have an account?
+                    <button id="switchToLoginLink" type="button" class="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 ml-1">
+                        Sign In
+                    </button>
+                </p>
+            </form>
+
+            <p class="mt-5 pt-4 border-t border-white/10 text-center text-[11px] text-slate-400">
+                &copy; 2026 Introduction To Computer Systems &bull; Created by <span class="font-semibold text-slate-200">Glen Foster Aboagye</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Animated Ambient Gradient Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
+        <div class="orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/20 dark:bg-cyan-500/18 blur-[110px]"></div>
+        <div class="orb-2 absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-violet-500/20 dark:bg-violet-600/20 blur-[120px]"></div>
+        <div class="orb-3 absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-indigo-500/20 dark:bg-indigo-500/18 blur-[110px]"></div>
+    </div>
+
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-30 glass bg-white/70 dark:bg-[#0a0f1e]/75 border-b border-slate-200/80 dark:border-white/10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <!-- Personalized Brand -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1px] shadow-lg shadow-indigo-500/20">
+                    <div id="headerAvatarInitials" class="w-full h-full rounded-2xl bg-white dark:bg-[#0b1121] flex items-center justify-center font-extrabold text-sm sm:text-base bg-gradient-to-br from-indigo-500 to-cyan-400 bg-clip-text text-transparent">
+                        GF
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 id="headerUserName" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                            Glen Foster Aboagye
+                        </h1>
+                        <span id="headerUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                            BSc. Web App Dev • GCTU
+                        </span>
+                        <!-- Live Activity Status Pill -->
+                        <div id="activityStatusPill" title="Active: 0–14s • Dull: 15–44s • Not Active: 45s+ or Away"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all duration-300 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shadow-[0_0_12px_-3px_rgba(16,185,129,0.5)]">
+                            <span id="activityStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="activityStatusLabel">Active</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        Introduction To Computer Systems — Study Deck
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Header Controls: Mastery Ring + Theme Toggle + Sign Out -->
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <!-- Overall Mastery Ring -->
+                <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-slate-200/60 dark:bg-white/5 border border-slate-300/60 dark:border-white/10" title="Overall mastery across all 24 cards">
+                    <div class="relative w-9 h-9 flex items-center justify-center">
+                        <svg class="w-9 h-9" viewBox="0 0 36 36">
+                            <circle class="text-slate-300 dark:text-white/10" stroke="currentColor" stroke-width="3.2" fill="none" cx="18" cy="18" r="14.5"></circle>
+                            <circle id="overallRing" class="progress-ring-circle text-emerald-500" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none" cx="18" cy="18" r="14.5" stroke-dasharray="91.106" stroke-dashoffset="91.106"></circle>
+                        </svg>
+                        <span id="overallRingText" class="absolute text-[9px] font-bold text-slate-800 dark:text-white">0%</span>
+                    </div>
+                    <div class="hidden md:block leading-tight">
+                        <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Overall</div>
+                        <div id="overallCountText" class="text-[10px] text-slate-500 dark:text-slate-400">0 / 24 mastered</div>
+                    </div>
+                </div>
+
+                <!-- Dark/Light Mode Toggle -->
+                <button id="themeToggle" aria-label="Toggle dark/light theme"
+                    class="p-2.5 rounded-xl bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-300/60 dark:hover:bg-white/10 active:scale-95 transition-all">
+                    <!-- Sun (shown in dark mode) -->
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- Moon (shown in light mode) -->
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- Sign Out Button -->
+                <button id="manualLockBtn" aria-label="Sign out" title="Sign Out"
+                    class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 active:scale-95 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    <span class="hidden sm:inline">Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+
+        <!-- Module Filter Pills -->
+        <nav aria-label="Module filter" class="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div id="moduleTabs" class="flex items-center gap-2 w-max sm:w-auto sm:flex-wrap pb-1"></div>
+        </nav>
+
+        <!-- View Progress Strip & Utility Actions -->
+        <section class="glass bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2.5 text-sm">
+                    <span id="cardCounter" class="font-bold tracking-wide text-slate-900 dark:text-white font-mono">01 / 24</span>
+                    <span class="text-slate-300 dark:text-white/20">•</span>
+                    <span id="viewMasteredText" class="font-medium text-emerald-600 dark:text-emerald-400">0 / 24 mastered</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="shuffleBtn" title="Shuffle current deck"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-300/70 dark:hover:bg-white/10 active:scale-95 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Shuffle
+                    </button>
+                    <button id="resetBtn" title="Reset mastery progress"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+            </div>
+            <!-- Progress Bar Track -->
+            <div class="w-full h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                <div id="viewProgressBar" class="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Glassmorphic Activity Strip -->
+        <section class="glass bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span id="stripStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold border transition-all duration-300 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                    <span id="stripStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="stripStatusLabel">Active</span>
+                </span>
+                <span id="activityPrompt" class="font-medium text-emerald-600 dark:text-emerald-400">
+                    Locked in! Keep it rolling.
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 font-mono text-slate-700 dark:text-slate-300">
+                    Idle: <strong id="idleTimerText">0s</strong>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 font-mono text-slate-700 dark:text-slate-300">
+                    Active Streak: <strong id="activeStreakText">00:00</strong>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 font-mono text-slate-700 dark:text-slate-300">
+                    Reviewed: <strong id="sessionReviewedText">0</strong>
+                </span>
+            </div>
+        </section>
+
+        <!-- Celebration Banner -->
+        <div id="celebrationBanner" class="hidden glass bg-emerald-500/15 border border-emerald-500/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                <span class="text-lg">🎉</span>
+                <span id="celebrationText">Awesome work! You've mastered every card in this view.</span>
+            </div>
+            <button id="dismissBannerBtn" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/30 transition-colors">
+                Nice!
+            </button>
+        </div>
+
+        <!-- 3D Flip Flashcard Container -->
+        <section id="cardTouchZone" class="perspective w-full h-[21rem] sm:h-[23rem] md:h-[25rem] select-none touch-pan-y">
+            <div id="flashcard" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="Flashcard. Click or press Space to flip.">
+
+                <!-- Front Face (Question) -->
+                <div id="cardFront" class="card-face glass bg-white/85 dark:bg-[#0d1426]/80 border-2 rounded-3xl p-6 sm:p-10 flex flex-col justify-between transition-all duration-300 shadow-xl">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="cardModuleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide">
+                            Module 1
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400">
+                            <span id="masteredDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+                            Question
+                        </span>
+                    </div>
+
+                    <div class="my-auto py-4 text-center px-1 sm:px-4">
+                        <h2 id="cardQuestion" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 dark:text-white leading-snug tracking-tight">
+                            Loading...
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Click, tap, or press <kbd class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-white/10 border border-slate-300/70 dark:border-white/15 font-mono text-[11px] font-semibold">Space</kbd> to flip</span>
+                    </div>
+                </div>
+
+                <!-- Back Face (Answer) -->
+                <div id="cardBack" class="card-face card-back rounded-3xl p-6 sm:p-10 flex flex-col justify-between text-white border-2 shadow-xl transition-all duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="cardModuleBadgeBack" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white backdrop-blur-sm">
+                            Module 1
+                        </span>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-white/80">
+                            Answer
+                        </span>
+                    </div>
+
+                    <div class="my-auto py-4 text-center px-1 sm:px-4 overflow-y-auto">
+                        <p id="cardAnswer" class="text-lg sm:text-xl md:text-2xl font-medium leading-relaxed text-white">
+                            Loading...
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 text-xs text-white/80">
+                        <span>Click, tap, or press <kbd class="px-1.5 py-0.5 rounded-md bg-white/20 font-mono text-[11px] font-semibold">Space</kbd> to flip back</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Primary Controls -->
+        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+            <div class="flex items-center gap-3 flex-1 sm:flex-none">
+                <button id="prevBtn"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm glass bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 transition-all shadow-sm disabled:opacity-35 disabled:pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Previous
+                </button>
+                <button id="nextBtn"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white active:scale-95 transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-35 disabled:pointer-events-none">
+                    Next
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mark as Mastered Toggle -->
+            <button id="masteredBtn" type="button"
+                class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl font-semibold text-sm border transition-all active:scale-95 shadow-sm">
+                <svg id="masteredIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="masteredBtnText">Mark as Mastered</span>
+                <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[10px]">M</kbd>
+            </button>
+        </section>
+
+        <!-- Custom Confirmation Modal -->
+        <div id="resetModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+            <div class="glass bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/15 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">Reset Progress?</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+                    This will clear all mastered cards saved for <span id="resetModalUserName" class="font-semibold">your account</span>. You can't undo this.
+                </p>
+                <div class="flex items-center justify-end gap-2.5">
+                    <button id="cancelResetBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="confirmResetBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-500/25 transition-colors">
+                        Reset All
+        <!-- Keyboard Shortcuts & Copyright Footer -->
+        <footer class="mt-auto pt-3 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-col items-center gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-300/70 dark:border-white/15 font-mono text-[11px]">Space</kbd> Flip</span>
+                <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-300/70 dark:border-white/15 font-mono text-[11px]">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-300/70 dark:border-white/15 font-mono text-[11px]">→</kbd> Navigate</span>
+                <span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-300/70 dark:border-white/15 font-mono text-[11px]">M</kbd> Mastered</span>
+                <span class="sm:hidden">• Swipe left/right to navigate</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                &copy; 2026 Introduction To Computer Systems &bull; Created by <span class="font-semibold text-slate-700 dark:text-slate-200">Glen Foster Aboagye</span>. All rights reserved.
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // Distinct Module Accent Themes
+        const MODULE_THEMES = {
+            1: {
+                name: "Module 1: Digital Citizen",
+                badge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30",
+                border: "border-cyan-400/60 dark:border-cyan-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(34,211,238,0.45)]",
+                backGrad: "bg-gradient-to-br from-cyan-600 via-sky-600 to-slate-900 border-cyan-400/60",
+                pillActive: "bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30"
+            },
+            2: {
+                name: "Module 2: The Internet",
+                badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30",
+                border: "border-blue-400/60 dark:border-blue-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(59,130,246,0.45)]",
+                backGrad: "bg-gradient-to-br from-blue-600 via-indigo-600 to-slate-900 border-blue-400/60",
+                pillActive: "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+            },
+            3: {
+                name: "Module 3: Hardware",
+                badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30",
+                border: "border-violet-400/60 dark:border-violet-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(139,92,246,0.45)]",
+                backGrad: "bg-gradient-to-br from-violet-600 via-purple-700 to-slate-900 border-violet-400/60",
+                pillActive: "bg-violet-500 text-white shadow-lg shadow-violet-500/30"
+            },
+            4: {
+                name: "Module 4: Programs & Apps",
+                badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30",
+                border: "border-emerald-400/60 dark:border-emerald-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(16,185,129,0.45)]",
+                backGrad: "bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 border-emerald-400/60",
+                pillActive: "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30"
+            },
+            5: {
+                name: "Module 5: Security & Privacy",
+                badge: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30",
+                border: "border-rose-400/60 dark:border-rose-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(244,63,94,0.45)]",
+                backGrad: "bg-gradient-to-br from-rose-600 via-pink-700 to-slate-900 border-rose-400/60",
+                pillActive: "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
+            },
+            6: {
+                name: "Module 6: Input & Output",
+                badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+                border: "border-amber-400/60 dark:border-amber-400/50",
+                glow: "shadow-[0_0_40px_-10px_rgba(245,158,11,0.45)]",
+                backGrad: "bg-gradient-to-br from-amber-500 via-orange-600 to-slate-900 border-amber-400/60",
+                pillActive: "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30"
+            }
+        };
+
+        // All 24 Flashcards — Discovering Computers (17th Ed.) Modules 1–6
+        const FLASHCARDS = [
+            { id: 1, module: 1, q: "What is a digital citizen?", a: "A person who is familiar with how to use technology to become an educated and productive member of the digital world." },
+            { id: 2, module: 1, q: "What is the Internet of Things (IoT)?", a: "An environment where processors are embedded in every product imaginable (like appliances, cars, and wearables), allowing them to communicate via the Internet or wireless networks." },
+            { id: 3, module: 1, q: "What is artificial intelligence (AI)?", a: "The technological use of logic and prior experience to simulate human intelligence." },
+            { id: 4, module: 1, q: "What is virtual reality (VR) vs. augmented reality (AR)?", a: "VR immerses you in a completely simulated 3D environment; AR overlays digital information or graphics onto the real world." },
+
+            { id: 5, module: 2, q: "What is the difference between the Internet and the World Wide Web (WWW)?", a: "The Internet is the global physical network connecting millions of devices; the Web is a service on the Internet consisting of interlinked documents and webpages." },
+            { id: 6, module: 2, q: "What does a URL stand for, and what are its main parts?", a: "Uniform Resource Locator — it includes the protocol (e.g., https://), domain name, path, and specific webpage file name." },
+            { id: 7, module: 2, q: "What is the difference between a static and a dynamic webpage?", a: "A static webpage displays the same content to every visitor; a dynamic webpage updates or customizes content based on user interaction or database data." },
+            { id: 8, module: 2, q: "What is e-commerce?", a: "Conducting business transactions (buying and selling goods or services) over an electronic network, such as the Internet." },
+
+            { id: 9, module: 3, q: "What are the two main components inside the CPU?", a: "The Control Unit (CU), which directs and coordinates operations, and the Arithmetic Logic Unit (ALU), which performs calculations and logical comparisons." },
+            { id: 10, module: 3, q: "What is the difference between RAM and ROM?", a: "RAM (Random Access Memory) is volatile memory that temporarily holds data and programs currently in use; ROM (Read-Only Memory) is non-volatile memory that stores permanent startup instructions." },
+            { id: 11, module: 3, q: "How does an SSD (Solid-State Drive) differ from an HDD (Hard Disk Drive)?", a: "SSDs use flash memory with no moving parts, making them faster, quieter, and more durable than HDDs, which use spinning magnetic platters." },
+            { id: 12, module: 3, q: "What is a bus in computer architecture?", a: "An electronic pathway on the motherboard that allows bits of data to transfer between internal components (like the CPU, RAM, and peripherals)." },
+
+            { id: 13, module: 4, q: "What is the difference between system software and application software?", a: "System software (like an operating system) controls and manages computer hardware; application software (apps) helps users perform specific tasks like writing documents or editing photos." },
+            { id: 14, module: 4, q: "What is open-source software?", a: "Software provided for use, modification, and redistribution with its source code publicly available, typically with no license restrictions." },
+            { id: 15, module: 4, q: "What is the purpose of a utility program?", a: "To perform maintenance tasks related to managing a computer, its devices, or its programs (e.g., disk cleanup, antivirus, compression, backup)." },
+            { id: 16, module: 4, q: "What is SaaS (Software as a Service)?", a: "Software distributed over the Internet, usually accessed through a web browser on a subscription basis rather than installed locally." },
+
+            { id: 17, module: 5, q: "What is phishing?", a: "A scam in which attackers send deceptive emails or messages disguised as legitimate organizations to trick users into revealing sensitive information (like passwords or bank details)." },
+            { id: 18, module: 5, q: "What is ransomware?", a: "A type of malware that locks a user's device or encrypts their files, demanding payment (ransom) to restore access." },
+            { id: 19, module: 5, q: "What is two-factor authentication (2FA)?", a: "A security method requiring two different forms of verification to log in (e.g., something you know like a password, plus something you have like a phone code)." },
+            { id: 20, module: 5, q: "What is social engineering?", a: "Manipulating people psychologically to divulge confidential information or perform actions that compromise security." },
+
+            { id: 21, module: 6, q: "What is the difference between an input device and an output device?", a: "Input devices enter data and instructions into a computer (e.g., keyboard, mouse, microphone); output devices convey processed information to a user (e.g., monitor, printer, speakers)." },
+            { id: 22, module: 6, q: "What is display resolution?", a: "The number of horizontal and vertical pixels in a display device; higher resolution produces sharper, clearer images." },
+            { id: 23, module: 6, q: "What is the difference between an inkjet printer and a laser printer?", a: "Inkjet printers spray tiny drops of liquid ink onto paper; laser printers use toner powder, a laser beam, and heat to fuse text and images onto paper (generally faster and sharper for text)." },
+            { id: 24, module: 6, q: "What is assistive technology for input/output?", a: "Devices or software designed to help users with disabilities interact with computers, such as screen readers, braille displays, and voice recognition software." }
+        ];
+
+        const MODULE_TABS = [
+            { id: 'all', label: 'All Modules' },
+            { id: 1, label: 'Module 1' },
+            { id: 2, label: 'Module 2' },
+            { id: 3, label: 'Module 3' },
+            { id: 4, label: 'Module 4' },
+            { id: 5, label: 'Module 5' },
+            { id: 6, label: 'Module 6' }
+        ];
+
+        // Storage keys
+        const STORAGE_THEME = 'glen_dc17_theme';
+        const STORAGE_ACCOUNTS = 'dc17_accounts';
+        const SESSION_CURRENT_USER = 'dc17_current_user';
+
+        // App State
+        let activeModule = 'all';
+        let currentDeck = [...FLASHCARDS];
+        let currentIndex = 0;
+        let isFlipped = false;
+        let masteredIds = new Set();
+        let celebratedViews = new Set();
+        let currentUser = null;
+        let isDeckUnlocked = false;
+
+        // Activity Tracking State
+        const DULL_THRESHOLD_SEC = 15;
+        const INACTIVE_THRESHOLD_SEC = 45;
+        let lastActivityTime = Date.now();
+        let activeSeconds = 0;
+        let sessionReviewed = 0;
+        let currentStatus = 'active';
+        let activityIntervalId = null;
+
+        // Helper Functions
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function formatMMSS(totalSec) {
+            const m = Math.floor(totalSec / 60);
+            const s = totalSec % 60;
+            return `${pad2(m)}:${pad2(s)}`;
+        }
+
+        function getInitials(fullName) {
+            const parts = (fullName || 'U').trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function getMasteredKey() {
+            const id = currentUser && currentUser.id ? currentUser.id : 'guest';
+            return `dc17_mastered_${id}`;
+        }
+
+        function loadUserMastered() {
+            masteredIds = new Set();
+            celebratedViews = new Set();
+            try {
+                const saved = localStorage.getItem(getMasteredKey());
+                if (saved) masteredIds = new Set(JSON.parse(saved));
+            } catch (e) {}
+        }
+
+        function saveMastered() {
+            try {
+                localStorage.setItem(getMasteredKey(), JSON.stringify([...masteredIds]));
+            } catch (e) {}
+        }
+
+        function getAccounts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ACCOUNTS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveAccounts(accounts) {
+            try {
+                localStorage.setItem(STORAGE_ACCOUNTS, JSON.stringify(accounts));
+            } catch (e) {}
+        }
+
+        // Load persisted theme safely
+        try {
+            const savedTheme = localStorage.getItem(STORAGE_THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (e) {}
+
+        // DOM References
+        const moduleTabsEl = document.getElementById('moduleTabs');
+        const flashcardEl = document.getElementById('flashcard');
+        const cardFront = document.getElementById('cardFront');
+        const cardBack = document.getElementById('cardBack');
+        const cardModuleBadge = document.getElementById('cardModuleBadge');
+        const cardModuleBadgeBack = document.getElementById('cardModuleBadgeBack');
+        const cardQuestion = document.getElementById('cardQuestion');
+        const cardAnswer = document.getElementById('cardAnswer');
+        const masteredDot = document.getElementById('masteredDot');
+        const cardCounter = document.getElementById('cardCounter');
+        const viewMasteredText = document.getElementById('viewMasteredText');
+        const viewProgressBar = document.getElementById('viewProgressBar');
+        const overallRing = document.getElementById('overallRing');
+        const overallRingText = document.getElementById('overallRingText');
+        const overallCountText = document.getElementById('overallCountText');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resetModal = document.getElementById('resetModal');
+        const resetModalUserName = document.getElementById('resetModalUserName');
+        const cancelResetBtn = document.getElementById('cancelResetBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+        const masteredBtn = document.getElementById('masteredBtn');
+        const masteredBtnText = document.getElementById('masteredBtnText');
+        const celebrationBanner = document.getElementById('celebrationBanner');
+        const celebrationText = document.getElementById('celebrationText');
+        const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const cardTouchZone = document.getElementById('cardTouchZone');
+
+        // Activity Status DOM References
+        const activityStatusPill = document.getElementById('activityStatusPill');
+        const activityStatusDot = document.getElementById('activityStatusDot');
+        const activityStatusLabel = document.getElementById('activityStatusLabel');
+        const stripStatusBadge = document.getElementById('stripStatusBadge');
+        const stripStatusDot = document.getElementById('stripStatusDot');
+        const stripStatusLabel = document.getElementById('stripStatusLabel');
+        const activityPrompt = document.getElementById('activityPrompt');
+        const idleTimerText = document.getElementById('idleTimerText');
+        const activeStreakText = document.getElementById('activeStreakText');
+        const sessionReviewedText = document.getElementById('sessionReviewedText');
+
+        // Auth Screen DOM References
+        const lockScreen = document.getElementById('lockScreen');
+        const lockCard = document.getElementById('lockCard');
+        const tabLoginBtn = document.getElementById('tabLoginBtn');
+        const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const switchToRegisterLink = document.getElementById('switchToRegisterLink');
+        const switchToLoginLink = document.getElementById('switchToLoginLink');
+        const loginIdentifierInput = document.getElementById('loginIdentifierInput');
+        const loginPasswordInput = document.getElementById('loginPasswordInput');
+        const regNameInput = document.getElementById('regNameInput');
+        const regEmailInput = document.getElementById('regEmailInput');
+        const regPasswordInput = document.getElementById('regPasswordInput');
+        const regConfirmPasswordInput = document.getElementById('regConfirmPasswordInput');
+        const lockError = document.getElementById('lockError');
+        const lockErrorText = document.getElementById('lockErrorText');
+        const manualLockBtn = document.getElementById('manualLockBtn');
+        const headerUserName = document.getElementById('headerUserName');
+        const headerUserBadge = document.getElementById('headerUserBadge');
+        const headerAvatarInitials = document.getElementById('headerAvatarInitials');
+
+        // Auth UI Functions
+        function showLockError(message) {
+            lockErrorText.textContent = message;
+            lockError.classList.remove('hidden');
+            lockCard.classList.remove('animate-shake');
+            void lockCard.offsetWidth;
+            lockCard.classList.add('animate-shake');
+        }
+
+        function hideLockError() {
+            lockError.classList.add('hidden');
+        }
+
+        function setAuthMode(mode) {
+            hideLockError();
+            if (mode === 'login') {
+                tabLoginBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md';
+                tabRegisterBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white';
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                setTimeout(() => loginIdentifierInput.focus(), 50);
+            } else {
+                tabRegisterBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-md';
+                tabLoginBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white';
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                setTimeout(() => regNameInput.focus(), 50);
+            }
+        }
+
+        function showLockScreen(preferredMode) {
+            isDeckUnlocked = false;
+            currentUser = null;
+            stopActivityMonitor();
+            try { sessionStorage.removeItem(SESSION_CURRENT_USER); } catch (e) {}
+
+            hideLockError();
+            loginPasswordInput.value = '';
+            regPasswordInput.value = '';
+            regConfirmPasswordInput.value = '';
+
+            const accounts = getAccounts();
+            const mode = preferredMode || (accounts.length === 0 ? 'register' : 'login');
+            setAuthMode(mode);
+
+            lockScreen.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        }
+
+        function unlockDeck(account) {
+            currentUser = account;
+            isDeckUnlocked = true;
+
+            const name = account.name || 'Student';
+            const firstName = name.split(/\s+/)[0];
+            const school = account.school || 'GCTU';
+            const program = account.program || 'Discovering Computers';
+            const level = account.level ? ` • ${account.level}` : '';
+
+            headerUserName.textContent = name;
+            headerAvatarInitials.textContent = getInitials(name);
+            headerUserBadge.textContent = `${program} • ${school}${level}`;
+            resetModalUserName.textContent = name;
+            celebrationText.textContent = `Awesome work, ${firstName}! You've mastered every card in this view.`;
+
+            try { sessionStorage.setItem(SESSION_CURRENT_USER, account.id); } catch (e) {}
+
+            loadUserMastered();
+            celebrationBanner.classList.add('hidden');
+            updateCard(false);
+
+            lockScreen.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                if (isDeckUnlocked) lockScreen.classList.add('hidden');
+            }, 300);
+
+            startActivityMonitor();
+        }
+
+        // Activity Monitor
+        function startActivityMonitor() {
+            if (activityIntervalId) clearInterval(activityIntervalId);
+            lastActivityTime = Date.now();
+            applyActivityStatusUI('active', 0);
+            activityIntervalId = setInterval(tickActivityMonitor, 1000);
+        }
+
+        function stopActivityMonitor() {
+            if (activityIntervalId) {
+                clearInterval(activityIntervalId);
+                activityIntervalId = null;
+            }
+        }
+
+        function applyActivityStatusUI(status, idleSec) {
+            currentStatus = status;
+            const firstName = currentUser && currentUser.name ? currentUser.name.split(/\s+/)[0] : '';
+            const suffix = firstName ? `, ${firstName}` : '';
+
+            if (status === 'active') {
+                activityStatusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all duration-300 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shadow-[0_0_12px_-3px_rgba(16,185,129,0.5)]';
+                activityStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                activityStatusLabel.textContent = 'Active';
+
+                stripStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold border transition-all duration-300 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+                stripStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                stripStatusLabel.textContent = 'Active';
+
+                activityPrompt.className = 'font-medium text-emerald-600 dark:text-emerald-400';
+                activityPrompt.textContent = `Locked in! Keep it rolling${suffix}.`;
+                idleTimerText.textContent = `${idleSec}s`;
+            } else if (status === 'dull') {
+                activityStatusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all duration-300 bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35 shadow-[0_0_12px_-3px_rgba(245,158,11,0.5)]';
+                activityStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]';
+                activityStatusLabel.textContent = 'Dull';
+
+                stripStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold border transition-all duration-300 bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35';
+                stripStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]';
+                stripStatusLabel.textContent = 'Dull';
+
+                activityPrompt.className = 'font-medium text-amber-600 dark:text-amber-400';
+                activityPrompt.textContent = 'Getting sleepy... tap a card!';
+                idleTimerText.textContent = `${idleSec}s`;
+            } else {
+                activityStatusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all duration-300 bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 opacity-90';
+                activityStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                activityStatusLabel.textContent = 'Not Active';
+
+                stripStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold border transition-all duration-300 bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
+                stripStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                stripStatusLabel.textContent = 'Not Active';
+
+                activityPrompt.className = 'font-medium text-rose-600 dark:text-rose-400';
+                activityPrompt.textContent = 'Away from deck — streak paused';
+                idleTimerText.textContent = document.visibilityState === 'hidden' ? 'Away' : `${idleSec}s`;
+            }
+        }
+
+        function recordActivity(countAsReview = false) {
+            lastActivityTime = Date.now();
+            if (countAsReview) {
+                sessionReviewed++;
+                sessionReviewedText.textContent = String(sessionReviewed);
+            }
+            if (currentStatus !== 'active') {
+                applyActivityStatusUI('active', 0);
+            } else {
+                idleTimerText.textContent = '0s';
+            }
+        }
+
+        function tickActivityMonitor() {
+            const idleSec = Math.floor((Date.now() - lastActivityTime) / 1000);
+            let nextStatus = 'active';
+
+            if (document.visibilityState === 'hidden' || idleSec >= INACTIVE_THRESHOLD_SEC) {
+                nextStatus = 'inactive';
+            } else if (idleSec >= DULL_THRESHOLD_SEC) {
+                nextStatus = 'dull';
+            } else {
+                nextStatus = 'active';
+            }
+
+            if (nextStatus !== 'inactive' && document.visibilityState !== 'hidden') {
+                activeSeconds++;
+                activeStreakText.textContent = formatMMSS(activeSeconds);
+            }
+
+            applyActivityStatusUI(nextStatus, idleSec);
+        }
+
+        // Render Module Filter Pills
+        function renderTabs() {
+            moduleTabsEl.innerHTML = '';
+            MODULE_TABS.forEach(tab => {
+                const btn = document.createElement('button');
+                const isActive = activeModule === tab.id;
+                btn.textContent = tab.label;
+
+                let activeClass = 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-lg shadow-indigo-500/30';
+                if (tab.id !== 'all' && MODULE_THEMES[tab.id]) {
+                    activeClass = MODULE_THEMES[tab.id].pillActive;
+                }
+
+                btn.className = `px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap active:scale-95 ${
+                    isActive
+                        ? activeClass
+                        : 'glass bg-white/70 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                }`;
+                btn.addEventListener('click', () => filterByModule(tab.id));
+                moduleTabsEl.appendChild(btn);
+            });
+        }
+
+        function filterByModule(modId) {
+            activeModule = modId;
+            currentDeck = modId === 'all'
+                ? [...FLASHCARDS]
+                : FLASHCARDS.filter(c => c.module === modId);
+            currentIndex = 0;
+            isFlipped = false;
+            flashcardEl.classList.remove('is-flipped');
+            celebrationBanner.classList.add('hidden');
+            renderTabs();
+            updateCard(true);
+            recordActivity(false);
+        }
+
+        function updateCard(animate = false) {
+            const card = currentDeck[currentIndex];
+            if (!card) return;
+
+            const theme = MODULE_THEMES[card.module];
+            const isMastered = masteredIds.has(card.id);
+
+            if (animate) {
+                flashcardEl.classList.remove('animate-card-in');
+                void flashcardEl.offsetWidth;
+                flashcardEl.classList.add('animate-card-in');
+            }
+
+            cardFront.className = `card-face glass bg-white/85 dark:bg-[#0d1426]/80 border-2 rounded-3xl p-6 sm:p-10 flex flex-col justify-between transition-all duration-300 ${theme.border} ${theme.glow}`;
+            cardBack.className = `card-face card-back rounded-3xl p-6 sm:p-10 flex flex-col justify-between text-white border-2 transition-all duration-300 ${theme.backGrad} ${theme.glow}`;
+
+            cardModuleBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide ${theme.badge}`;
+            cardModuleBadge.textContent = theme.name;
+            cardModuleBadgeBack.textContent = theme.name;
+
+            cardQuestion.textContent = card.q;
+            cardAnswer.textContent = card.a;
+
+            cardCounter.textContent = `${pad2(currentIndex + 1)} / ${pad2(currentDeck.length)}`;
+            masteredDot.classList.toggle('hidden', !isMastered);
+
+            if (isMastered) {
+                masteredBtn.className = 'inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl font-semibold text-sm border transition-all active:scale-95 bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/25';
+                masteredBtnText.textContent = 'Mastered';
+            } else {
+                masteredBtn.className = 'inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl font-semibold text-sm border transition-all active:scale-95 glass bg-white/80 dark:bg-white/[0.06] border-slate-200 dark:border-white/10 text-slate-800 dark:text-white hover:border-emerald-400/60 hover:text-emerald-600 dark:hover:text-emerald-300 shadow-sm';
+                masteredBtnText.textContent = 'Mark as Mastered';
+            }
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === currentDeck.length - 1;
+
+            updateProgress();
+        }
+
+        function updateProgress(checkCelebrate = false) {
+            const viewTotal = currentDeck.length;
+            const viewMastered = currentDeck.filter(c => masteredIds.has(c.id)).length;
+            const viewPct = viewTotal ? Math.round((viewMastered / viewTotal) * 100) : 0;
+
+            viewMasteredText.textContent = `${viewMastered} / ${viewTotal} mastered (${viewPct}%)`;
+            viewProgressBar.style.width = `${viewPct}%`;
+
+            const totalAll = FLASHCARDS.length;
+            const masteredAll = masteredIds.size;
+            const pctAll = Math.round((masteredAll / totalAll) * 100);
+            const circumference = 91.106;
+            overallRing.style.strokeDashoffset = circumference - (pctAll / 100) * circumference;
+            overallRingText.textContent = `${pctAll}%`;
+            overallCountText.textContent = `${masteredAll} / ${totalAll} mastered`;
+
+            if (checkCelebrate && viewTotal > 0 && viewMastered === viewTotal) {
+                const viewKey = String(activeModule);
+                if (!celebratedViews.has(viewKey)) {
+                    celebratedViews.add(viewKey);
+                    celebrationBanner.classList.remove('hidden');
+                    launchConfetti();
+                }
+            }
+        }
+
+        function toggleFlip() {
+            isFlipped = !isFlipped;
+            flashcardEl.classList.toggle('is-flipped', isFlipped);
+            recordActivity(true);
+        }
+
+        function goPrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                isFlipped = false;
+                flashcardEl.classList.remove('is-flipped');
+                updateCard(true);
+                recordActivity(true);
+            }
+        }
+
+        function goNext() {
+            if (currentIndex < currentDeck.length - 1) {
+                currentIndex++;
+                isFlipped = false;
+                flashcardEl.classList.remove('is-flipped');
+                updateCard(true);
+                recordActivity(true);
+            }
+        }
+
+        function toggleMastered() {
+            const card = currentDeck[currentIndex];
+            if (!card) return;
+            if (masteredIds.has(card.id)) {
+                masteredIds.delete(card.id);
+                celebratedViews.delete(String(activeModule));
+                celebrationBanner.classList.add('hidden');
+            } else {
+                masteredIds.add(card.id);
+            }
+            saveMastered();
+            updateCard(false);
+            updateProgress(true);
+            recordActivity(false);
+        }
+
+        function shuffleDeck() {
+            for (let i = currentDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+            }
+            currentIndex = 0;
+            isFlipped = false;
+            flashcardEl.classList.remove('is-flipped');
+            updateCard(true);
+            recordActivity(false);
+        }
+
+        // Confetti Celebration Animation
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function launchConfetti() {
+            const colors = ['#22d3ee', '#818cf8', '#a78bfa', '#34d399', '#fb7185', '#fbbf24'];
+            confettiPieces = [];
+            for (let i = 0; i < 110; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 140,
+                    size: 6 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 2.5 + Math.random() * 4.5,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 10
+                });
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let alive = 0;
+            for (const p of confettiPieces) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                if (p.y < confettiCanvas.height + 20) alive++;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+            if (alive > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // Deck Event Listeners
+        flashcardEl.addEventListener('click', toggleFlip);
+        prevBtn.addEventListener('click', goPrev);
+        nextBtn.addEventListener('click', goNext);
+        masteredBtn.addEventListener('click', toggleMastered);
+        shuffleBtn.addEventListener('click', shuffleDeck);
+        dismissBannerBtn.addEventListener('click', () => celebrationBanner.classList.add('hidden'));
+
+        // Reset Modal Listeners
+        resetBtn.addEventListener('click', () => resetModal.classList.remove('hidden'));
+        cancelResetBtn.addEventListener('click', () => resetModal.classList.add('hidden'));
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) resetModal.classList.add('hidden');
+        });
+        confirmResetBtn.addEventListener('click', () => {
+            masteredIds.clear();
+            celebratedViews.clear();
+            saveMastered();
+            celebrationBanner.classList.add('hidden');
+            resetModal.classList.add('hidden');
+            updateCard(false);
+        });
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light');
+            } catch (e) {}
+        });
+
+        // Auth Screen Event Listeners
+        tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+        tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+        switchToRegisterLink.addEventListener('click', () => setAuthMode('register'));
+        switchToLoginLink.addEventListener('click', () => setAuthMode('login'));
+
+        document.querySelectorAll('.toggle-pass-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const inputId = btn.getAttribute('data-toggle-pass');
+                const inputEl = document.getElementById(inputId);
+                if (!inputEl) return;
+                inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+            });
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            hideLockError();
+
+            const identifier = loginIdentifierInput.value.trim().toLowerCase();
+            const password = loginPasswordInput.value;
+
+            if (!identifier || !password) {
+                showLockError('Please enter your name/email and password.');
+                return;
+            }
+
+            const accounts = getAccounts();
+            const matched = accounts.find(acc =>
+                (acc.name.toLowerCase() === identifier || acc.email.toLowerCase() === identifier) &&
+                acc.password === password
+            );
+
+            if (!matched) {
+                showLockError('Account not found or incorrect password.');
+                loginPasswordInput.select();
+                return;
+            }
+
+            unlockDeck(matched);
+        });
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            hideLockError();
+
+            const name = regNameInput.value.trim();
+            const email = regEmailInput.value.trim();
+            const school = 'GCTU';
+            const level = 'Level 100';
+            const program = 'BSc. Web App Dev';
+            const password = regPasswordInput.value;
+            const confirmPass = regConfirmPasswordInput.value;
+
+            if (name.length < 2) {
+                showLockError('Please enter your full name.');
+                return;
+            }
+            if (!email) {
+                showLockError('Please enter your email or student ID.');
+                return;
+            }
+            if (password.length < 4) {
+                showLockError('Password must be at least 4 characters.');
+                return;
+            }
+            if (password !== confirmPass) {
+                showLockError('Passwords do not match.');
+                return;
+            }
+
+            const accounts = getAccounts();
+            const exists = accounts.some(acc =>
+                acc.email.toLowerCase() === email.toLowerCase() ||
+                acc.name.toLowerCase() === name.toLowerCase()
+            );
+            if (exists) {
+                showLockError('An account with that name or email already exists. Please Sign In.');
+                return;
+            }
+
+            const newAccount = {
+                id: 'usr_' + Date.now(),
+                name,
+                email,
+                school,
+                level,
+                program,
+                password
+            };
+
+            accounts.push(newAccount);
+            saveAccounts(accounts);
+            unlockDeck(newAccount);
+        });
+
+        manualLockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showLockScreen('login');
+        });
+
+        // Reset idle timer on user interactions
+        ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                if (!isDeckUnlocked) return;
+                recordActivity(false);
+            }, { passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!isDeckUnlocked) return;
+            if (document.visibilityState === 'hidden') {
+                const idleSec = Math.floor((Date.now() - lastActivityTime) / 1000);
+                applyActivityStatusUI('inactive', idleSec);
+            } else {
+                recordActivity(false);
+            }
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!isDeckUnlocked) return;
+            if (!resetModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') resetModal.classList.add('hidden');
+                return;
+            }
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                toggleFlip();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                goPrev();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                goNext();
+            } else if (e.key === 'm' || e.key === 'M') {
+                e.preventDefault();
+                toggleMastered();
+            }
+        });
+
+        // Mobile Touch Swipe Support
+        let touchStartX = 0;
+        let touchStartY = 0;
+        cardTouchZone.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        cardTouchZone.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx < 0) goNext();
+                else goPrev();
+            }
+        }, { passive: true });
+
+        // Initialize
+        window.onload = function () {
+            renderTabs();
+            updateCard(false);
+
+            const accounts = getAccounts();
+            let activeUserId = null;
+            try {
+                activeUserId = sessionStorage.getItem(SESSION_CURRENT_USER);
+            } catch (e) {}
+
+            const sessionUser = activeUserId ? accounts.find(a => a.id === activeUserId) : null;
+            if (sessionUser) {
+                unlockDeck(sessionUser);
+            } else {
+                showLockScreen(accounts.length === 0 ? 'register' : 'login');
+            }
+        };
+    </script>
+
+    <!-- Cloud Sync Module: lets accounts & progress work on any device -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let authUser = null;
+        let cloudReady = false;
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    authUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    authUser = cred.user;
+                }
+
+                if (!authUser) return;
+                cloudReady = true;
+
+                // Pull all cloud accounts into local cache so Sign In works anywhere
+                await pullCloudAccounts();
+            } catch (err) {
+                console.warn('Cloud sync unavailable, using local storage:', err);
+            }
+        }
+
+        async function pullCloudAccounts() {
+            if (!cloudReady || !authUser) return;
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'dc17_accounts');
+                const snap = await getDocs(colRef);
+                const localAccounts = getAccounts();
+                const map = new Map();
+                localAccounts.forEach(a => map.set(a.id, a));
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data && data.id) {
+                        map.set(data.id, data);
+                    }
+                });
+                saveAccounts(Array.from(map.values()));
+            } catch (err) {
+                console.warn('Could not load cloud accounts:', err);
+            }
+        }
+
+        async function pushAccountToCloud(account) {
+            if (!cloudReady || !authUser || !account) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'dc17_accounts', account.id);
+                await setDoc(ref, account);
+            } catch (err) {
+                console.warn('Could not save account to cloud:', err);
+            }
+        }
+
+        async function pushMasteredToCloud(userId, idsArray) {
+            if (!cloudReady || !authUser || !userId) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'dc17_progress', userId);
+                await setDoc(ref, { masteredIds: idsArray, updatedAt: Date.now() });
+            } catch (err) {
+                console.warn('Could not save progress to cloud:', err);
+            }
+        }
+
+        async function pullMasteredFromCloud(userId) {
+            if (!cloudReady || !authUser || !userId) return null;
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'dc17_progress');
+                const snap = await getDocs(colRef);
+                let found = null;
+                snap.forEach(d => {
+                    if (d.id === userId) {
+                        found = d.data();
+                    }
+                });
+                return found && Array.isArray(found.masteredIds) ? found.masteredIds : null;
+            } catch (err) {
+                console.warn('Could not load progress from cloud:', err);
+                return null;
+            }
+        }
+
+        // Enhance global saveAccounts & saveMastered to sync to the cloud automatically
+        const _origSaveAccounts = window.saveAccounts || saveAccounts;
+        window.saveAccounts = function (accounts) {
+            _origSaveAccounts(accounts);
+            if (Array.isArray(accounts) && accounts.length > 0) {
+                // Push the newest / updated accounts
+                accounts.forEach(acc => pushAccountToCloud(acc));
+            }
+        };
+        saveAccounts = window.saveAccounts;
+
+        const _origSaveMastered = window.saveMastered || saveMastered;
+        window.saveMastered = function () {
+            _origSaveMastered();
+            if (currentUser && currentUser.id) {
+                pushMasteredToCloud(currentUser.id, [...masteredIds]);
+            }
+        };
+        saveMastered = window.saveMastered;
+
+        const _origUnlockDeck = window.unlockDeck || unlockDeck;
+        window.unlockDeck = async function (account) {
+            _origUnlockDeck(account);
+            if (account && account.id) {
+                const cloudIds = await pullMasteredFromCloud(account.id);
+                if (cloudIds && cloudIds.length > 0) {
+                    cloudIds.forEach(id => masteredIds.add(id));
+                    _origSaveMastered();
+                    updateCard(false);
+                }
+            }
+        };
+        unlockDeck = window.unlockDeck;
+
+        initCloudSync();
+    </script>
+</body>
+</html>
